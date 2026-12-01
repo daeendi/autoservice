@@ -41,6 +41,7 @@ public class UserService {
     }
 
     public boolean delete(Long id) {
-        return userRepository.deleteById(id);
+        userRepository.deleteById(id);
+        return true;
     }
 }

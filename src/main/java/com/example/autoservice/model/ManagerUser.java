@@ -1,16 +1,21 @@
 package com.example.autoservice.model;
 
+import jakarta.persistence.*;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
+
+@Entity
+@DiscriminatorValue("MANAGER")
+@Data
+@NoArgsConstructor
+@EqualsAndHashCode(callSuper = true)
 public class ManagerUser extends User {
+
     private String department;
 
-    public ManagerUser(Long id, String name, String email, String department) {
-        super(id, name, email, UserRole.MANAGER);
-        this.department = department;
-    }
-
-    public String getDepartment() { return department; }
-    public void setDepartment(String department) { this.department = department; }
-
     @Override
-    public String getDescription() { return "Менеджер отдела: " + department; }
+    public String getDescription() {
+        return "Менеджер отдела: " + department;
+    }
 }
