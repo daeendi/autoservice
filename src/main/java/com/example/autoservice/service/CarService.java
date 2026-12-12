@@ -1,5 +1,7 @@
 package com.example.autoservice.service;
 
+import com.example.autoservice.exception.BusinessLogicException;
+import com.example.autoservice.exception.ResourceNotFoundException;
 import com.example.autoservice.model.Car;
 import com.example.autoservice.model.User;
 import com.example.autoservice.model.UserRole;
@@ -23,17 +25,21 @@ public class CarService {
 
     public Car addCar(Car car) {
         User owner = userRepository.findById(car.getOwnerId())
-                .orElseThrow(() -> new IllegalArgumentException("Владелец не найден"));
+                .orElseThrow(() -> new ResourceNotFoundException("Владелец с ID " + car.getOwnerId() + " не найден"));
         if (owner.getRole() != UserRole.CUSTOMER) {
-            throw new IllegalStateException("Автомобиль может принадлежать только клиенту");
+            throw new BusinessLogicException("Автомобиль может принадлежать только клиенту");
         }
         if (car.getVin() == null || car.getVin().length() != 17) {
-            throw new IllegalArgumentException("VIN должен содержать 17 символов");
+            throw new BusinessLogicException("VIN должен содержать 17 символов");
         }
         if (carRepository.findByVin(car.getVin()).isPresent()) {
-            throw new IllegalStateException("Автомобиль с таким VIN уже существует");
+            throw new BusinessLogicException("Автомобиль с таким VIN уже существует");
         }
         return carRepository.save(car);
+    }
+
+    public Optional<Car> findById(Long id) {
+        return carRepository.findById(id);
     }
 
     public List<Car> findByOwner(Long ownerId) {
@@ -44,7 +50,28 @@ public class CarService {
         return carRepository.findByVin(vin);
     }
 
+    public List<Car> findByBrand(String brand) {
+        return carRepository.findByBrand(brand);
+    }
+
     public List<Car> findAll() {
         return carRepository.findAll();
+    }
+
+    public void delete(Long id) {
+        if (!carRepository.existsById(id)) {
+            throw new ResourceNotFoundException("Автомобиль с ID " + id + " не найден");
+        }
+        carRepository.deleteById(id);
+    }
+    public Car update(Long id, Car updated) {
+        Car existing = carRepository.findById(id)
+                .orElseThrow(() -> new com.example.autoservice.exception.ResourceNotFoundException("Автомобиль с ID " + id + " не найден"));
+        existing.setVin(updated.getVin());
+        existing.setBrand(updated.getBrand());
+        existing.setModel(updated.getModel());
+        existing.setYear(updated.getYear());
+        existing.setOwnerId(updated.getOwnerId());
+        return carRepository.save(existing);
     }
 }

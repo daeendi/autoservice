@@ -1,5 +1,6 @@
 package com.example.autoservice.service;
 
+import com.example.autoservice.exception.BusinessLogicException;
 import com.example.autoservice.model.User;
 import com.example.autoservice.model.UserRole;
 import com.example.autoservice.repository.UserRepository;
@@ -19,11 +20,11 @@ public class UserService {
 
     public User register(User user) {
         if (user.getEmail() == null || user.getEmail().isBlank()) {
-            throw new IllegalArgumentException("Email не может быть пустым");
+            throw new BusinessLogicException("Email не может быть пустым");
         }
         Optional<User> existing = userRepository.findByEmail(user.getEmail());
         if (existing.isPresent()) {
-            throw new IllegalStateException("Пользователь с таким email уже существует");
+            throw new BusinessLogicException("Пользователь с таким email уже существует");
         }
         return userRepository.save(user);
     }
@@ -41,6 +42,10 @@ public class UserService {
     }
 
     public boolean delete(Long id) {
-        return userRepository.deleteById(id);
+        if (!userRepository.existsById(id)) {
+            throw new com.example.autoservice.exception.ResourceNotFoundException("Пользователь с ID " + id + " не найден");
+        }
+        userRepository.deleteById(id);
+        return true;
     }
 }

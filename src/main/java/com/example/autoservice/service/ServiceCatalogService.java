@@ -1,5 +1,7 @@
 package com.example.autoservice.service;
 
+import com.example.autoservice.exception.BusinessLogicException;
+import com.example.autoservice.exception.ResourceNotFoundException;
 import com.example.autoservice.model.CarServiceItem;
 import com.example.autoservice.repository.ServiceRepository;
 import org.springframework.stereotype.Service;
@@ -18,7 +20,7 @@ public class ServiceCatalogService {
 
     public CarServiceItem addService(CarServiceItem item) {
         if (item.getPrice() == null || item.getPrice().compareTo(BigDecimal.ZERO) < 0) {
-            throw new IllegalArgumentException("Цена не может быть отрицательной");
+            throw new BusinessLogicException("Цена не может быть отрицательной");
         }
         return serviceRepository.save(item);
     }
@@ -29,6 +31,6 @@ public class ServiceCatalogService {
 
     public CarServiceItem findById(Long id) {
         return serviceRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Услуга не найдена: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Услуга с ID " + id + " не найдена"));
     }
 }
