@@ -1,10 +1,6 @@
 package com.example.autoservice.service;
 
-import com.example.autoservice.model.Appointment;
-import com.example.autoservice.model.Car;
-import com.example.autoservice.model.CarServiceItem;
-import com.example.autoservice.model.CustomerUser;
-import com.example.autoservice.model.User;
+import com.example.autoservice.model.*;
 import com.example.autoservice.repository.AppointmentRepository;
 import com.example.autoservice.repository.CarRepository;
 import com.example.autoservice.repository.ServiceRepository;
@@ -33,24 +29,35 @@ public class AppointmentService {
         this.serviceRepository = serviceRepository;
     }
 
-    public Appointment create(Long customerId, Long carId, Long serviceItemId, LocalDateTime when) {
+    public Appointment create(Long customerId, Long carId, Long serviceItemId,
+                              Long mechanicId, LocalDateTime when) {
         User customer = userRepository.findById(customerId)
                 .orElseThrow(() -> new IllegalArgumentException("Клиент не найден"));
         if (!(customer instanceof CustomerUser)) {
             throw new IllegalStateException("Заявку может создавать только клиент");
         }
+
         Car car = carRepository.findById(carId)
                 .orElseThrow(() -> new IllegalArgumentException("Автомобиль не найден"));
         if (!car.getOwnerId().equals(customerId)) {
             throw new IllegalStateException("Автомобиль не принадлежит клиенту");
         }
+
         CarServiceItem item = serviceRepository.findById(serviceItemId)
                 .orElseThrow(() -> new IllegalArgumentException("Услуга не найдена"));
+
+        User mechanic = userRepository.findById(mechanicId)
+                .orElseThrow(() -> new IllegalArgumentException("Мастер не найден"));
+        if (!(mechanic instanceof MechanicUser)) {
+            throw new IllegalStateException("Выбранный пользователь не является мастером");
+        }
+
         if (when.isBefore(LocalDateTime.now())) {
             throw new IllegalArgumentException("Нельзя записаться на прошедшее время");
         }
-        Appointment appointment = new Appointment(null, customerId, carId, item.getId(),
-                when, Appointment.Status.NEW);
+
+        Appointment appointment = new Appointment(null, customerId, carId, serviceItemId,
+                mechanicId, when, Appointment.Status.NEW);
         return appointmentRepository.save(appointment);
     }
 
@@ -64,6 +71,10 @@ public class AppointmentService {
 
     public Optional<Appointment> findById(Long id) {
         return appointmentRepository.findById(id);
+    }
+
+    public List<Appointment> findByMechanic(Long mechanicId) {
+        return appointmentRepository.findByMechanicId(mechanicId);
     }
 
     public boolean cancel(Long id) {

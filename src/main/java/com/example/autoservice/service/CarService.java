@@ -47,4 +47,16 @@ public class CarService {
     public List<Car> findAll() {
         return carRepository.findAll();
     }
+
+    public Optional<Car> findById(Long id) {
+        return carRepository.findById(id);
+    }
+
+    public List<Car> findByBrand(String brand) {
+        return carRepository.findByBrand(brand);
+    }
+
+    public void delete(Long id) {
+        carRepository.deleteById(id);
+    }
 }
