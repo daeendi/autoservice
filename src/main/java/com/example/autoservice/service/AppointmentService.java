@@ -1,5 +1,7 @@
 package com.example.autoservice.service;
 
+import com.example.autoservice.exception.BusinessLogicException;
+import com.example.autoservice.exception.ResourceNotFoundException;
 import com.example.autoservice.model.*;
 import com.example.autoservice.repository.AppointmentRepository;
 import com.example.autoservice.repository.CarRepository;
@@ -32,28 +34,28 @@ public class AppointmentService {
     public Appointment create(Long customerId, Long carId, Long serviceItemId,
                               Long mechanicId, LocalDateTime when) {
         User customer = userRepository.findById(customerId)
-                .orElseThrow(() -> new IllegalArgumentException("Клиент не найден"));
+                .orElseThrow(() -> new ResourceNotFoundException("Клиент с ID " + customerId + " не найден"));
         if (!(customer instanceof CustomerUser)) {
-            throw new IllegalStateException("Заявку может создавать только клиент");
+            throw new BusinessLogicException("Заявку может создавать только клиент");
         }
 
         Car car = carRepository.findById(carId)
-                .orElseThrow(() -> new IllegalArgumentException("Автомобиль не найден"));
+                .orElseThrow(() -> new ResourceNotFoundException("Автомобиль с ID " + carId + " не найден"));
         if (!car.getOwnerId().equals(customerId)) {
-            throw new IllegalStateException("Автомобиль не принадлежит клиенту");
+            throw new BusinessLogicException("Автомобиль не принадлежит клиенту");
         }
 
         CarServiceItem item = serviceRepository.findById(serviceItemId)
-                .orElseThrow(() -> new IllegalArgumentException("Услуга не найдена"));
+                .orElseThrow(() -> new ResourceNotFoundException("Услуга с ID " + serviceItemId + " не найдена"));
 
         User mechanic = userRepository.findById(mechanicId)
-                .orElseThrow(() -> new IllegalArgumentException("Мастер не найден"));
+                .orElseThrow(() -> new ResourceNotFoundException("Мастер с ID " + mechanicId + " не найден"));
         if (!(mechanic instanceof MechanicUser)) {
-            throw new IllegalStateException("Выбранный пользователь не является мастером");
+            throw new BusinessLogicException("Выбранный пользователь не является мастером");
         }
 
         if (when.isBefore(LocalDateTime.now())) {
-            throw new IllegalArgumentException("Нельзя записаться на прошедшее время");
+            throw new BusinessLogicException("Нельзя записаться на прошедшее время");
         }
 
         Appointment appointment = new Appointment(null, customerId, carId, serviceItemId,
@@ -69,18 +71,18 @@ public class AppointmentService {
         return appointmentRepository.findByCustomerId(customerId);
     }
 
-    public Optional<Appointment> findById(Long id) {
-        return appointmentRepository.findById(id);
-    }
-
     public List<Appointment> findByMechanic(Long mechanicId) {
         return appointmentRepository.findByMechanicId(mechanicId);
+    }
+
+    public Optional<Appointment> findById(Long id) {
+        return appointmentRepository.findById(id);
     }
 
     public boolean cancel(Long id) {
         Optional<Appointment> opt = appointmentRepository.findById(id);
         if (opt.isEmpty()) {
-            return false;
+            throw new ResourceNotFoundException("Заявка с ID " + id + " не найдена");
         }
         Appointment a = opt.get();
         a.setStatus(Appointment.Status.CANCELLED);

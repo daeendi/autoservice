@@ -1,5 +1,6 @@
 package com.example.autoservice.controller;
 
+import com.example.autoservice.exception.ResourceNotFoundException;
 import com.example.autoservice.model.*;
 import com.example.autoservice.service.UserService;
 import org.springframework.web.bind.annotation.*;
@@ -24,9 +25,8 @@ public class UserController {
     @GetMapping("/{id}")
     public User getById(@PathVariable Long id) {
         return userService.findById(id)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Пользователь с ID " + id + " не найден"));
     }
-
 
     @PostMapping("/customers")
     public CustomerUser createCustomer(@RequestBody CustomerUser customer) {
@@ -34,13 +34,11 @@ public class UserController {
         return (CustomerUser) userService.register(customer);
     }
 
-
     @PostMapping("/admins")
     public AdminUser createAdmin(@RequestBody AdminUser admin) {
         admin.setRole(UserRole.ADMIN);
         return (AdminUser) userService.register(admin);
     }
-
 
     @PostMapping("/managers")
     public ManagerUser createManager(@RequestBody ManagerUser manager) {

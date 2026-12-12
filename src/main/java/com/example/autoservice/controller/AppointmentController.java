@@ -1,5 +1,6 @@
 package com.example.autoservice.controller;
 
+import com.example.autoservice.exception.ResourceNotFoundException;
 import com.example.autoservice.model.Appointment;
 import com.example.autoservice.service.AppointmentService;
 import org.springframework.web.bind.annotation.*;
@@ -24,7 +25,7 @@ public class AppointmentController {
     @GetMapping("/{id}")
     public Appointment getById(@PathVariable Long id) {
         return appointmentService.findById(id)
-                .orElseThrow(() -> new RuntimeException("Appointment not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Заявка с ID " + id + " не найдена"));
     }
 
     @PostMapping
