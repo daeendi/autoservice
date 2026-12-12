@@ -1,6 +1,6 @@
 package com.example.autoservice.controller;
 
-import com.example.autoservice.model.User;
+import com.example.autoservice.model.*;
 import com.example.autoservice.service.UserService;
 import org.springframework.web.bind.annotation.*;
 
@@ -27,9 +27,25 @@ public class UserController {
                 .orElseThrow(() -> new RuntimeException("User not found"));
     }
 
-    @PostMapping
-    public User create(@RequestBody User user) {
-        return userService.register(user);
+
+    @PostMapping("/customers")
+    public CustomerUser createCustomer(@RequestBody CustomerUser customer) {
+        customer.setRole(UserRole.CUSTOMER);
+        return (CustomerUser) userService.register(customer);
+    }
+
+
+    @PostMapping("/admins")
+    public AdminUser createAdmin(@RequestBody AdminUser admin) {
+        admin.setRole(UserRole.ADMIN);
+        return (AdminUser) userService.register(admin);
+    }
+
+
+    @PostMapping("/managers")
+    public ManagerUser createManager(@RequestBody ManagerUser manager) {
+        manager.setRole(UserRole.MANAGER);
+        return (ManagerUser) userService.register(manager);
     }
 
     @DeleteMapping("/{id}")
