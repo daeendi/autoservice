@@ -2,7 +2,10 @@ package com.example.autoservice.controller;
 
 import com.example.autoservice.exception.ResourceNotFoundException;
 import com.example.autoservice.model.Appointment;
+import com.example.autoservice.model.User;
 import com.example.autoservice.service.AppointmentService;
+import com.example.autoservice.service.UserService;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -12,13 +15,22 @@ import java.util.List;
 public class AppointmentController {
 
     private final AppointmentService appointmentService;
+    private final UserService userService;
 
-    public AppointmentController(AppointmentService appointmentService) {
+    public AppointmentController(AppointmentService appointmentService, UserService userService) {
         this.appointmentService = appointmentService;
+        this.userService = userService;
     }
 
     @GetMapping
-    public List<Appointment> getAll() {
+    public List<Appointment> getAll(Authentication authentication) {
+        String currentEmail = authentication.getName();
+        User currentUser = userService.findByEmail(currentEmail)
+                .orElseThrow(() -> new ResourceNotFoundException("Текущий пользователь не найден"));
+
+        if (currentUser.getRole().name().equals("CUSTOMER")) {
+            return appointmentService.findByCustomer(currentUser.getId());
+        }
         return appointmentService.findAll();
     }
 
@@ -29,7 +41,15 @@ public class AppointmentController {
     }
 
     @PostMapping
-    public Appointment create(@RequestBody Appointment appointment) {
+    public Appointment create(@RequestBody Appointment appointment, Authentication authentication) {
+        String currentEmail = authentication.getName();
+        User currentUser = userService.findByEmail(currentEmail)
+                .orElseThrow(() -> new ResourceNotFoundException("Текущий пользователь не найден"));
+
+        if (currentUser.getRole().name().equals("CUSTOMER")) {
+            appointment.setCustomerId(currentUser.getId());
+        }
+
         return appointmentService.create(
                 appointment.getCustomerId(),
                 appointment.getCarId(),

@@ -2,7 +2,10 @@ package com.example.autoservice.controller;
 
 import com.example.autoservice.exception.ResourceNotFoundException;
 import com.example.autoservice.model.Car;
+import com.example.autoservice.model.User;
 import com.example.autoservice.service.CarService;
+import com.example.autoservice.service.UserService;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -12,9 +15,11 @@ import java.util.List;
 public class CarController {
 
     private final CarService carService;
+    private final UserService userService;
 
-    public CarController(CarService carService) {
+    public CarController(CarService carService, UserService userService) {
         this.carService = carService;
+        this.userService = userService;
     }
 
     @GetMapping
@@ -29,7 +34,15 @@ public class CarController {
     }
 
     @PostMapping
-    public Car create(@RequestBody Car car) {
+    public Car create(@RequestBody Car car, Authentication authentication) {
+        String currentEmail = authentication.getName();
+        User currentUser = userService.findByEmail(currentEmail)
+                .orElseThrow(() -> new ResourceNotFoundException("Текущий пользователь не найден"));
+
+        if (currentUser.getRole().name().equals("CUSTOMER")) {
+            car.setOwnerId(currentUser.getId());
+        }
+
         return carService.addCar(car);
     }
 
