@@ -1,5 +1,6 @@
 package com.example.autoservice;
 
+import org.springframework.context.annotation.Profile;
 import com.example.autoservice.model.*;
 import com.example.autoservice.service.*;
 import org.springframework.boot.CommandLineRunner;
@@ -19,6 +20,7 @@ public class AutoserviceApplication {
     }
 
     @Bean
+    @Profile("!test")
     public CommandLineRunner demo(UserService userService,
                                   CarService carService,
                                   ServiceCatalogService catalogService,

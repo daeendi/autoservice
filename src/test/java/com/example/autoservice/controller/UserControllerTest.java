@@ -1,5 +1,6 @@
 package com.example.autoservice.controller;
 
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.context.annotation.Import;
 import com.example.autoservice.config.SecurityConfig;
 import com.example.autoservice.model.CustomerUser;
@@ -20,7 +21,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @WebMvcTest(UserController.class)
 @Import(SecurityConfig.class)
-@WithMockUser(roles = "ADMIN") //
+@WithMockUser(roles = "ADMIN")
+@ActiveProfiles("test")
 public class UserControllerTest {
 
     @Autowired
