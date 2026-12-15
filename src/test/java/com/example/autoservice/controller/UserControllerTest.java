@@ -1,5 +1,7 @@
 package com.example.autoservice.controller;
 
+import org.springframework.context.annotation.Import;
+import com.example.autoservice.config.SecurityConfig;
 import com.example.autoservice.model.CustomerUser;
 import com.example.autoservice.model.UserRole;
 import com.example.autoservice.service.UserService;
@@ -17,7 +19,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest(UserController.class)
-@WithMockUser(roles = "ADMIN") // <--- ДОБАВИЛИ ЭТУ СТРОКУ
+@Import(SecurityConfig.class)
+@WithMockUser(roles = "ADMIN") //
 public class UserControllerTest {
 
     @Autowired
